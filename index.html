@@ -1,498 +1,456 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>स्मरण Cards - Flashcards</title>
-    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#ea580c">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>स्मरण Cards - Flashcards</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="description" content="Spaced Repetition Flashcards for Indian Scriptures">
+  <meta name="theme-color" content="#ea580c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="स्मरण Cards">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <meta name="theme-color" content="#ea580c">
 </head>
+
 <body>
-    <div id="root"></div>
-    <script type="text/babel" data-type="module">
-        const { useState, useEffect } = React;
-        const { RotateCcw, Download, Upload } = lucide;
+  <div id="root"></div>
+  <script type="text/babel" data-type="module">
+    const { useState, useEffect } = React;
+    const { RotateCcw, Download, Upload } = lucide;
 
-        // Simple Markdown parser
-        const parseMarkdown = (text) => {
-          if (!text) return '';
-          
-          let html = text;
-          
-          // Headers
-          html = html.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>');
-          html = html.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-4 mb-2">$1</h2>');
-          html = html.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold mt-4 mb-2">$1</h1>');
-          
-          // Bold
-          html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>');
-          html = html.replace(/__(.+?)__/g, '<strong class="font-bold">$1</strong>');
-          
-          // Italic
-          html = html.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>');
-          html = html.replace(/_(.+?)_/g, '<em class="italic">$1</em>');
-          
-          // Code
-          html = html.replace(/`(.+?)`/g, '<code class="bg-gray-100 px-1 py-0.5 rounded text-sm font-mono">$1</code>');
-          
-          // Links
-          html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-orange-600 hover:underline" target="_blank">$1</a>');
-          
-          // Line breaks
-          html = html.replace(/\n\n/g, '</p><p class="mb-2">');
-          html = html.replace(/\n/g, '<br/>');
-          
-          // Wrap in paragraph
-          html = '<p class="mb-2">' + html + '</p>';
-          
-          return html;
-        };
+    // Simple Markdown parser
+    const parseMarkdown = (text) => {
+      if (!text) return '';
 
-        // SM-2 Algorithm for spaced repetition
-        const calculateNextReview = (quality, easeFactor, interval, repetitions) => {
-          let newEaseFactor = easeFactor;
-          let newInterval = interval;
-          let newRepetitions = repetitions;
+      let html = text;
 
-          if (quality >= 3) {
-            if (repetitions === 0) {
-              newInterval = 1;
-            } else if (repetitions === 1) {
-              newInterval = 6;
-            } else {
-              newInterval = Math.round(interval * easeFactor);
-            }
-            newRepetitions = repetitions + 1;
-          } else {
-            newRepetitions = 0;
-            newInterval = 1;
+      // Headers
+      html = html.replace(/^### (.*$)/gim, '<h3 class="text-lg font-bold mt-4 mb-2">$1</h3>');
+      html = html.replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold mt-4 mb-2">$1</h2>');
+      html = html.replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold mt-4 mb-2">$1</h1>');
+
+      // Bold
+      html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold">$1</strong>');
+      html = html.replace(/__(.+?)__/g, '<strong class="font-bold">$1</strong>');
+
+      // Italic
+      html = html.replace(/\*(.+?)\*/g, '<em class="italic">$1</em>');
+      html = html.replace(/_(.+?)_/g, '<em class="italic">$1</em>');
+
+      // Code
+      html = html.replace(/`(.+?)`/g, '<code class="bg-gray-100 px-1 py-0.5 rounded text-sm font-mono">$1</code>');
+
+      // Links
+      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-orange-600 hover:underline" target="_blank">$1</a>');
+
+      // Line breaks
+      html = html.replace(/\n\n/g, '</p><p class="mb-2">');
+      html = html.replace(/\n/g, '<br/>');
+
+      // Wrap in paragraph
+      html = '<p class="mb-2">' + html + '</p>';
+
+      return html;
+    };
+
+    // SM-2 Algorithm for spaced repetition
+    const calculateNextReview = (quality, easeFactor, interval, repetitions) => {
+      let newEaseFactor = easeFactor;
+      let newInterval = interval;
+      let newRepetitions = repetitions;
+
+      if (quality >= 3) {
+        if (repetitions === 0) {
+          newInterval = 1;
+        } else if (repetitions === 1) {
+          newInterval = 6;
+        } else {
+          newInterval = Math.round(interval * easeFactor);
+        }
+        newRepetitions = repetitions + 1;
+      } else {
+        newRepetitions = 0;
+        newInterval = 1;
+      }
+
+      newEaseFactor = easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+
+      if (newEaseFactor < 1.3) {
+        newEaseFactor = 1.3;
+      }
+
+      return {
+        easeFactor: newEaseFactor,
+        interval: newInterval,
+        repetitions: newRepetitions,
+        nextReview: Date.now() + newInterval * 24 * 60 * 60 * 1000
+      };
+    };
+
+    const FlashcardApp = () => {
+      const [cards, setCards] = useState([]);
+      const [currentCard, setCurrentCard] = useState(null);
+      const [cardProgress, setCardProgress] = useState({});
+      const [stats, setStats] = useState({ due: 0, total: 0 });
+      const [showSettings, setShowSettings] = useState(false);
+      const [jsonInput, setJsonInput] = useState('');
+      const [showResetConfirm, setShowResetConfirm] = useState(false);
+      const [showBack, setShowBack] = useState(false);
+
+      // Load progress and cards from localStorage
+      useEffect(() => {
+        const saved = localStorage.getItem('flashcard_progress');
+        if (saved) {
+          setCardProgress(JSON.parse(saved));
+        }
+
+        const savedCards = localStorage.getItem('flashcard_cards');
+        if (savedCards) {
+          setCards(JSON.parse(savedCards));
+        }
+      }, []);
+
+      // Save progress to localStorage
+      useEffect(() => {
+        localStorage.setItem('flashcard_progress', JSON.stringify(cardProgress));
+      }, [cardProgress]);
+
+      // Save cards to localStorage
+      useEffect(() => {
+        if (cards.length > 0) {
+          localStorage.setItem('flashcard_cards', JSON.stringify(cards));
+        }
+      }, [cards]);
+
+      // Load cards from JSON input
+      const loadCardsFromJson = () => {
+        try {
+          const data = JSON.parse(jsonInput);
+
+          if (!data.cards || !Array.isArray(data.cards)) {
+            throw new Error('Invalid format. Expected { "cards": [...] }');
           }
 
-          newEaseFactor = easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
-          
-          if (newEaseFactor < 1.3) {
-            newEaseFactor = 1.3;
-          }
+          setCards(data.cards);
+          setShowSettings(false);
+          setJsonInput('');
+        } catch (error) {
+          console.error('Error parsing JSON:', error);
+        }
+      };
 
-          return {
-            easeFactor: newEaseFactor,
-            interval: newInterval,
-            repetitions: newRepetitions,
-            nextReview: Date.now() + newInterval * 24 * 60 * 60 * 1000
-          };
+      // Calculate due cards and select next card
+      useEffect(() => {
+        const now = Date.now();
+        const dueCards = cards.filter(card => {
+          const progress = cardProgress[card.id];
+          if (!progress) return true;
+          return progress.nextReview <= now;
+        });
+
+        const dueCount = dueCards.length;
+        setStats({ due: dueCount, total: cards.length });
+
+        // If we have due cards but no current card, select one
+        if (dueCount > 0 && !currentCard) {
+          const randomCard = dueCards[Math.floor(Math.random() * dueCards.length)];
+          setCurrentCard(randomCard);
+          setShowBack(false);
+        } else if (dueCount === 0) {
+          setCurrentCard(null);
+          setShowBack(false);
+        }
+      }, [cards, cardProgress, currentCard]);
+
+      // Handle rating
+      const rateCard = (quality) => {
+        if (!currentCard) return;
+
+        const progress = cardProgress[currentCard.id] || {
+          easeFactor: 2.5,
+          interval: 0,
+          repetitions: 0,
+          nextReview: Date.now()
         };
 
-        const FlashcardApp = () => {
-          const [cards, setCards] = useState([]);
-          const [currentCard, setCurrentCard] = useState(null);
-          const [cardProgress, setCardProgress] = useState({});
-          const [stats, setStats] = useState({ due: 0, total: 0 });
-          const [showSettings, setShowSettings] = useState(false);
-          const [jsonInput, setJsonInput] = useState('');
-          const [showResetConfirm, setShowResetConfirm] = useState(false);
-          const [showBack, setShowBack] = useState(false);
+        const newProgress = calculateNextReview(
+          quality,
+          progress.easeFactor,
+          progress.interval,
+          progress.repetitions
+        );
 
-          // Load progress and cards from localStorage
-          useEffect(() => {
-            const saved = localStorage.getItem('flashcard_progress');
-            if (saved) {
-              setCardProgress(JSON.parse(saved));
+        setCardProgress({
+          ...cardProgress,
+          [currentCard.id]: newProgress
+        });
+
+        // Clear current card to trigger selection of next one
+        setCurrentCard(null);
+        setShowBack(false);
+      };
+
+      // Reset progress
+      const resetProgress = () => {
+        setCardProgress({});
+        localStorage.removeItem('flashcard_progress');
+        setCurrentCard(null);
+        setShowResetConfirm(false);
+      };
+
+      // Export progress
+      const exportProgress = () => {
+        const dataStr = JSON.stringify(cardProgress, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'flashcard_progress.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
+
+      // Import progress
+      const importProgress = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const imported = JSON.parse(event.target.result);
+            setCardProgress(imported);
+          } catch (error) {
+            console.error('Error importing progress:', error);
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      // Import cards from file
+      const importCardsFile = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            if (!data.cards || !Array.isArray(data.cards)) {
+              throw new Error('Invalid format. Expected { "cards": [...] }');
             }
-            
-            const savedCards = localStorage.getItem('flashcard_cards');
-            if (savedCards) {
-              setCards(JSON.parse(savedCards));
-            }
-          }, []);
+            setCards(data.cards);
+            setShowSettings(false);
+          } catch (error) {
+            console.error('Error importing cards:', error);
+          }
+        };
+        reader.readAsText(file);
+      };
 
-          // Save progress to localStorage
-          useEffect(() => {
-            localStorage.setItem('flashcard_progress', JSON.stringify(cardProgress));
-          }, [cardProgress]);
+      // Export cards
+      const exportCards = () => {
+        const dataStr = JSON.stringify({ cards }, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'cards.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
 
-          // Save cards to localStorage
-          useEffect(() => {
-            if (cards.length > 0) {
-              localStorage.setItem('flashcard_cards', JSON.stringify(cards));
-            }
-          }, [cards]);
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50 p-4">
+          <div className="max-w-2xl mx-auto">
+            {/* Header */}
+            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h1 className="text-3xl font-bold text-orange-900 mb-2">स्मरण Cards</h1>
+                  <p className="text-gray-600">Spaced Repetition Flashcards</p>
+                </div>
+                <button
+                  onClick={() => setShowSettings(!showSettings)}
+                  className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg text-2xl"
+                >
+                  ⚙️
+                </button>
+              </div>
 
-          // Load cards from JSON input
-          const loadCardsFromJson = () => {
-            try {
-              const data = JSON.parse(jsonInput);
-              
-              if (!data.cards || !Array.isArray(data.cards)) {
-                throw new Error('Invalid format. Expected { "cards": [...] }');
-              }
-              
-              setCards(data.cards);
-              setShowSettings(false);
-              setJsonInput('');
-            } catch (error) {
-              console.error('Error parsing JSON:', error);
-            }
-          };
+              <div className="mt-4 flex gap-4 text-sm">
+                <div className="bg-orange-100 px-4 py-2 rounded-lg">
+                  <span className="font-semibold text-orange-900">{stats.due}</span>
+                  <span className="text-orange-700"> due</span>
+                </div>
+                <div className="bg-amber-100 px-4 py-2 rounded-lg">
+                  <span className="font-semibold text-amber-900">{stats.total}</span>
+                  <span className="text-amber-700"> total</span>
+                </div>
+              </div>
+            </div>
 
-          // Calculate due cards and select next card
-          useEffect(() => {
-            const now = Date.now();
-            const dueCards = cards.filter(card => {
-              const progress = cardProgress[card.id];
-              if (!progress) return true;
-              return progress.nextReview <= now;
-            });
-            
-            const dueCount = dueCards.length;
-            setStats({ due: dueCount, total: cards.length });
-            
-            // If we have due cards but no current card, select one
-            if (dueCount > 0 && !currentCard) {
-              const randomCard = dueCards[Math.floor(Math.random() * dueCards.length)];
-              setCurrentCard(randomCard);
-              setShowBack(false);
-            } else if (dueCount === 0) {
-              setCurrentCard(null);
-              setShowBack(false);
-            }
-          }, [cards, cardProgress, currentCard]);
+            {/* Settings */}
+            {showSettings && (
+              <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4">Settings</h2>
 
-          // Handle rating
-          const rateCard = (quality) => {
-            if (!currentCard) return;
+                <div className="mb-6">
+                  <h3 className="font-semibold text-gray-800 mb-2">Load Cards</h3>
 
-            const progress = cardProgress[currentCard.id] || {
-              easeFactor: 2.5,
-              interval: 0,
-              repetitions: 0,
-              nextReview: Date.now()
-            };
-
-            const newProgress = calculateNextReview(
-              quality,
-              progress.easeFactor,
-              progress.interval,
-              progress.repetitions
-            );
-
-            setCardProgress({
-              ...cardProgress,
-              [currentCard.id]: newProgress
-            });
-
-            // Clear current card to trigger selection of next one
-            setCurrentCard(null);
-            setShowBack(false);
-          };
-
-          // Reset progress
-          const resetProgress = () => {
-            setCardProgress({});
-            localStorage.removeItem('flashcard_progress');
-            setCurrentCard(null);
-            setShowResetConfirm(false);
-          };
-
-          // Export progress
-          const exportProgress = () => {
-            const dataStr = JSON.stringify(cardProgress, null, 2);
-            const dataBlob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(dataBlob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'flashcard_progress.json';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-          };
-
-          // Import progress
-          const importProgress = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              try {
-                const imported = JSON.parse(event.target.result);
-                setCardProgress(imported);
-              } catch (error) {
-                console.error('Error importing progress:', error);
-              }
-            };
-            reader.readAsText(file);
-          };
-
-          // Import cards from file
-          const importCardsFile = (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              try {
-                const data = JSON.parse(event.target.result);
-                if (!data.cards || !Array.isArray(data.cards)) {
-                  throw new Error('Invalid format. Expected { "cards": [...] }');
-                }
-                setCards(data.cards);
-                setShowSettings(false);
-              } catch (error) {
-                console.error('Error importing cards:', error);
-              }
-            };
-            reader.readAsText(file);
-          };
-
-          // Export cards
-          const exportCards = () => {
-            const dataStr = JSON.stringify({ cards }, null, 2);
-            const dataBlob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(dataBlob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = 'cards.json';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-          };
-
-          return (
-            <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50 p-4">
-              <div className="max-w-2xl mx-auto">
-                {/* Header */}
-                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h1 className="text-3xl font-bold text-orange-900 mb-2">स्मरण Cards</h1>
-                      <p className="text-gray-600">Spaced Repetition Flashcards</p>
-                    </div>
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Paste JSON Data
+                    </label>
+                    <textarea
+                      value={jsonInput}
+                      onChange={(e) => setJsonInput(e.target.value)}
+                      placeholder='{"cards": [{"id": "1", "quote": "Your quote", "author": "Author", "source": "Book Title", "commentary": "Optional commentary"}]}'
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent font-mono text-sm"
+                      rows="6"
+                    />
                     <button
-                      onClick={() => setShowSettings(!showSettings)}
-                      className="p-2 text-orange-600 hover:bg-orange-50 rounded-lg text-2xl"
+                      onClick={loadCardsFromJson}
+                      className="mt-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
                     >
-                      ⚙️
+                      Load from JSON
                     </button>
                   </div>
-                  
-                  <div className="mt-4 flex gap-4 text-sm">
-                    <div className="bg-orange-100 px-4 py-2 rounded-lg">
-                      <span className="font-semibold text-orange-900">{stats.due}</span>
-                      <span className="text-orange-700"> due</span>
-                    </div>
-                    <div className="bg-amber-100 px-4 py-2 rounded-lg">
-                      <span className="font-semibold text-amber-900">{stats.total}</span>
-                      <span className="text-amber-700"> total</span>
-                    </div>
+
+                  <div className="text-center text-gray-500 my-2">or</div>
+
+                  <label className="block w-full px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 cursor-pointer text-center">
+                    📤 Upload JSON File
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={importCardsFile}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <div className="border-t pt-4 mb-4">
+                  <h3 className="font-semibold text-gray-800 mb-2">Manage Progress</h3>
+                  <div className="flex gap-2 flex-wrap">
+                    <button
+                      onClick={exportProgress}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                    >
+                      💾 Export Progress
+                    </button>
+
+                    <label className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer flex items-center gap-2">
+                      📥 Import Progress
+                      <input
+                        type="file"
+                        accept=".json"
+                        onChange={importProgress}
+                        className="hidden"
+                      />
+                    </label>
+
+                    <button
+                      onClick={() => setShowResetConfirm(true)}
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2"
+                    >
+                      🔄 Reset Progress
+                    </button>
                   </div>
                 </div>
 
-                {/* Settings */}
-                {showSettings && (
-                  <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-bold text-gray-900 mb-4">Settings</h2>
-                    
-                    <div className="mb-6">
-                      <h3 className="font-semibold text-gray-800 mb-2">Load Cards</h3>
-                      
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Paste JSON Data
-                        </label>
-                        <textarea
-                          value={jsonInput}
-                          onChange={(e) => setJsonInput(e.target.value)}
-                          placeholder='{"cards": [{"id": "1", "quote": "Your quote", "author": "Author", "source": "Book Title", "commentary": "Optional commentary"}]}'
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent font-mono text-sm"
-                          rows="6"
-                        />
-                        <button
-                          onClick={loadCardsFromJson}
-                          className="mt-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
-                        >
-                          Load from JSON
-                        </button>
-                      </div>
+                <div className="border-t pt-4">
+                  <h3 className="font-semibold text-gray-800 mb-2">Export Cards</h3>
+                  <button
+                    onClick={exportCards}
+                    disabled={cards.length === 0}
+                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-400 flex items-center gap-2"
+                  >
+                    💾 Export Cards JSON
+                  </button>
+                </div>
+              </div>
+            )}
 
-                      <div className="text-center text-gray-500 my-2">or</div>
-
-                      <label className="block w-full px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 cursor-pointer text-center">
-                        📤 Upload JSON File
-                        <input
-                          type="file"
-                          accept=".json"
-                          onChange={importCardsFile}
-                          className="hidden"
-                        />
-                      </label>
-                    </div>
-
-                    <div className="border-t pt-4 mb-4">
-                      <h3 className="font-semibold text-gray-800 mb-2">Manage Progress</h3>
-                      <div className="flex gap-2 flex-wrap">
-                        <button
-                          onClick={exportProgress}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
-                        >
-                          💾 Export Progress
-                        </button>
-                        
-                        <label className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 cursor-pointer flex items-center gap-2">
-                          📥 Import Progress
-                          <input
-                            type="file"
-                            accept=".json"
-                            onChange={importProgress}
-                            className="hidden"
-                          />
-                        </label>
-                        
-                        <button
-                          onClick={() => setShowResetConfirm(true)}
-                          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2"
-                        >
-                          🔄 Reset Progress
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="border-t pt-4">
-                      <h3 className="font-semibold text-gray-800 mb-2">Export Cards</h3>
-                      <button
-                        onClick={exportCards}
-                        disabled={cards.length === 0}
-                        className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-400 flex items-center gap-2"
-                      >
-                        💾 Export Cards JSON
-                      </button>
-                    </div>
+            {/* Reset Confirmation Dialog */}
+            {showResetConfirm && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full">
+                  <h3 className="text-xl font-bold text-gray-900 mb-3">Reset Progress?</h3>
+                  <p className="text-gray-600 mb-6">
+                    This will delete all your learning progress. This action cannot be undone.
+                  </p>
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => setShowResetConfirm(false)}
+                      className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={resetProgress}
+                      className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                    >
+                      Reset
+                    </button>
                   </div>
-                )}
+                </div>
+              </div>
+            )}
 
-                {/* Reset Confirmation Dialog */}
-                {showResetConfirm && (
-                  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-lg shadow-xl p-6 max-w-md w-full">
-                      <h3 className="text-xl font-bold text-gray-900 mb-3">Reset Progress?</h3>
-                      <p className="text-gray-600 mb-6">
-                        This will delete all your learning progress. This action cannot be undone.
-                      </p>
-                      <div className="flex gap-3">
-                        <button
-                          onClick={() => setShowResetConfirm(false)}
-                          className="flex-1 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={resetProgress}
-                          className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-                        >
-                          Reset
-                        </button>
-                      </div>
+            {/* Current Card */}
+            {currentCard ? (
+              <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
+                {/* Front Side */}
+                {!showBack ? (
+                  <>
+                    <div className="text-xl md:text-2xl leading-relaxed text-gray-800 mb-6 text-center">
+                      {currentCard.quote}
                     </div>
-                  </div>
-                )}
 
-                {/* Current Card */}
-                {currentCard ? (
-                  <div className="bg-white rounded-lg shadow-lg p-8 mb-6">
-                    {/* Front Side */}
-                    {!showBack ? (
-                      <>
-                        <div className="text-xl md:text-2xl leading-relaxed text-gray-800 mb-6 text-center">
-                          {currentCard.quote}
-                        </div>
-                        
-                        {currentCard.author && (
-                          <div className="text-right text-gray-600 italic mb-4">
-                            — {currentCard.author}
-                          </div>
-                        )}
+                    {currentCard.author && (
+                      <div className="text-right text-gray-600 italic mb-4">
+                        — {currentCard.author}
+                      </div>
+                    )}
 
-                        {currentCard.source && (
-                          <div className="text-center text-sm text-gray-500 mb-6">
-                            {currentCard.source}
-                          </div>
-                        )}
+                    {currentCard.source && (
+                      <div className="text-center text-sm text-gray-500 mb-6">
+                        {currentCard.source}
+                      </div>
+                    )}
 
-                        <div className="border-t pt-6">
-                          {currentCard.commentary && currentCard.commentary.trim() ? (
-                            <button
-                              onClick={() => setShowBack(true)}
-                              className="w-full px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors mb-4"
-                            >
-                              Show Commentary
-                            </button>
-                          ) : (
-                            <>
-                              <p className="text-sm text-gray-600 mb-3 text-center">How well did you remember?</p>
-                              <div className="grid grid-cols-4 gap-2">
-                                <button
-                                  onClick={() => rateCard(1)}
-                                  className="px-4 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
-                                >
-                                  Hard
-                                </button>
-                                <button
-                                  onClick={() => rateCard(3)}
-                                  className="px-4 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors text-sm"
-                                >
-                                  Good
-                                </button>
-                                <button
-                                  onClick={() => rateCard(4)}
-                                  className="px-4 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"
-                                >
-                                  Easy
-                                </button>
-                                <button
-                                  onClick={() => rateCard(5)}
-                                  className="px-4 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm"
-                                >
-                                  Perfect
-                                </button>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      </>
-                    ) : (
-                      /* Back Side */
-                      <>
-                        <div className="text-lg md:text-xl leading-relaxed text-gray-700 mb-6">
-                          <div className="bg-orange-50 p-4 rounded-lg mb-4">
-                            <div className="text-base text-gray-800 italic">
-                              {currentCard.quote}
-                            </div>
-                          </div>
-                          <div 
-                            className="prose prose-sm max-w-none"
-                            dangerouslySetInnerHTML={{ __html: parseMarkdown(currentCard.commentary) }}
-                          />
-                        </div>
-
-                        {currentCard.author && (
-                          <div className="text-right text-gray-600 italic mb-4">
-                            — {currentCard.author}
-                          </div>
-                        )}
-
-                        {currentCard.source && (
-                          <div className="text-center text-sm text-gray-500 mb-6">
-                            {currentCard.source}
-                          </div>
-                        )}
-
-                        <div className="border-t pt-6">
+                    <div className="border-t pt-6">
+                      {currentCard.commentary && currentCard.commentary.trim() ? (
+                        <button
+                          onClick={() => setShowBack(true)}
+                          className="w-full px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors mb-4"
+                        >
+                          Show Commentary
+                        </button>
+                      ) : (
+                        <>
                           <p className="text-sm text-gray-600 mb-3 text-center">How well did you remember?</p>
                           <div className="grid grid-cols-4 gap-2">
                             <button
@@ -520,32 +478,102 @@
                               Perfect
                             </button>
                           </div>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                        </>
+                      )}
+                    </div>
+                  </>
                 ) : (
-                  <div className="bg-white rounded-lg shadow-md p-8 text-center">
-                    <p className="text-xl text-gray-600 mb-4">
-                      {cards.length === 0 ? 'No cards loaded' : 'No cards due for review! 🎉'}
-                    </p>
-                    {cards.length === 0 && (
-                      <button
-                        onClick={() => setShowSettings(true)}
-                        className="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
-                      >
-                        Load Cards
-                      </button>
+                  /* Back Side */
+                  <>
+                    <div className="text-lg md:text-xl leading-relaxed text-gray-700 mb-6">
+                      <div className="bg-orange-50 p-4 rounded-lg mb-4">
+                        <div className="text-base text-gray-800 italic">
+                          {currentCard.quote}
+                        </div>
+                      </div>
+                      <div
+                        className="prose prose-sm max-w-none"
+                        dangerouslySetInnerHTML={{ __html: parseMarkdown(currentCard.commentary) }}
+                      />
+                    </div>
+
+                    {currentCard.author && (
+                      <div className="text-right text-gray-600 italic mb-4">
+                        — {currentCard.author}
+                      </div>
                     )}
-                  </div>
+
+                    {currentCard.source && (
+                      <div className="text-center text-sm text-gray-500 mb-6">
+                        {currentCard.source}
+                      </div>
+                    )}
+
+                    <div className="border-t pt-6">
+                      <p className="text-sm text-gray-600 mb-3 text-center">How well did you remember?</p>
+                      <div className="grid grid-cols-4 gap-2">
+                        <button
+                          onClick={() => rateCard(1)}
+                          className="px-4 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
+                        >
+                          Hard
+                        </button>
+                        <button
+                          onClick={() => rateCard(3)}
+                          className="px-4 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors text-sm"
+                        >
+                          Good
+                        </button>
+                        <button
+                          onClick={() => rateCard(4)}
+                          className="px-4 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm"
+                        >
+                          Easy
+                        </button>
+                        <button
+                          onClick={() => rateCard(5)}
+                          className="px-4 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm"
+                        >
+                          Perfect
+                        </button>
+                      </div>
+                    </div>
+                  </>
                 )}
               </div>
-            </div>
-          );
-        };
+            ) : (
+              <div className="bg-white rounded-lg shadow-md p-8 text-center">
+                <p className="text-xl text-gray-600 mb-4">
+                  {cards.length === 0 ? 'No cards loaded' : 'No cards due for review! 🎉'}
+                </p>
+                {cards.length === 0 && (
+                  <button
+                    onClick={() => setShowSettings(true)}
+                    className="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+                  >
+                    Load Cards
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
 
-        const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<FlashcardApp />);
-    </script>
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<FlashcardApp />);
+  </script>
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sumiran/sw.js')
+          .then(reg => console.log('Service Worker registered'))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
 </body>
+
 </html>

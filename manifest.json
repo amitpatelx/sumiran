@@ -1,21 +1,25 @@
 {
-  "name": "स्मरण Cards",
-  "short_name": "Flashcards",
-  "description": "Spaced Repetition Flashcards",
-  "start_url": "/",
+  "name": "स्मरण Cards - Spaced Repetition Flashcards",
+  "short_name": "स्मरण Cards",
+  "description": "Spaced Repetition Flashcards for Indian Scriptures",
+  "start_url": "/sumiran/",
+  "scope": "/sumiran/",
   "display": "standalone",
   "background_color": "#fffbeb",
   "theme_color": "#ea580c",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
